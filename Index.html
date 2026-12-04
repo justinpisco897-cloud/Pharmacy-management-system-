@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,8 +8,8 @@
 <style>
 *{box-sizing:border-box}
 body{
- font-family:Arial;background:#f1f5fa;
- margin:0;color:#24344d
+ font-family:Arial,sans-serif;
+ background:#f1f5fa;margin:0;color:#24344d
 }
 header{
  background:#1769aa;color:white;padding:18px;
@@ -23,7 +22,6 @@ button{
  background:#1769aa;color:white;margin:3px;
  cursor:pointer
 }
-button:hover{opacity:.85}
 .logout,.danger{background:#d93636}
 input,select{
  padding:11px;margin:5px;
@@ -49,14 +47,18 @@ td,th{
 }
 .table-wrap{overflow-x:auto}
 .auth{
- max-width:420px;background:white;
- margin:45px auto;padding:25px;
- border-radius:12px;text-align:center;
- box-shadow:0 3px 15px #0002
+ width:92%;max-width:420px;
+ margin:35px auto;background:white;
+ padding:25px;border-radius:12px;
+ box-shadow:0 3px 15px #0002;
+ text-align:center
 }
-.auth input{width:95%;margin:8px 0}
-.auth button{width:95%;margin-top:10px}
+.auth input:not([type=checkbox]){
+ width:100%;margin:9px 0
+}
+.auth button{width:100%;margin-top:12px}
 .auth a{color:#1769aa;cursor:pointer}
+.auth p{line-height:1.5}
 #app{display:none}
 .message{color:red}
 </style>
@@ -64,46 +66,48 @@ td,th{
 
 <body>
 
-<!-- SIGN UP PAGE -->
+<!-- SIGN UP -->
 <div id="signupPage" class="auth">
 <h1>💊 Pharmacy</h1>
 <h2>Create Account</h2>
 <p>Register your pharmacy account</p>
 
-<form onsubmit="signup(event)">
+<form id="signupForm">
 <input id="regName" placeholder="Full Name" required>
 <input id="regUser" placeholder="Username" required>
 <input id="regPass" type="password"
-placeholder="Password (minimum 6 characters)" minlength="6" required>
+placeholder="Password (minimum 6 characters)"
+minlength="6" required>
 <input id="regConfirm" type="password"
 placeholder="Confirm Password" required>
 
 <label>
-<input type="checkbox" id="showSignup"
-onchange="toggleSignup()"> Show Password
+<input type="checkbox" id="showSignup">
+Show Password
 </label>
 
 <button type="submit">SIGN UP</button>
 </form>
 
 <p id="signupMessage" class="message"></p>
+
 <p>Already have an account?
-<a onclick="showLogin()">Login here</a></p>
+<a id="goLogin">Login here</a></p>
 </div>
 
-<!-- LOGIN PAGE -->
+<!-- LOGIN -->
 <div id="loginPage" class="auth" style="display:none">
 <h1>💊 Pharmacy</h1>
-<h2>Login</h2>
-<p>Pharmacy Management System</p>
+<h2>Welcome Back!</h2>
+<p>Login to your account</p>
 
-<form onsubmit="login(event)">
+<form id="loginForm">
 <input id="loginUser" placeholder="Username" required>
 <input id="loginPass" type="password"
 placeholder="Password" required>
 
 <label>
-<input type="checkbox" onchange="toggleLogin()">
+<input type="checkbox" id="showLogin">
 Show Password
 </label>
 
@@ -111,8 +115,9 @@ Show Password
 </form>
 
 <p id="loginMessage" class="message"></p>
+
 <p>Don't have an account?
-<a onclick="showSignup()">Sign Up</a></p>
+<a id="goSignup">Sign Up here</a></p>
 </div>
 
 <!-- MAIN APP -->
@@ -123,15 +128,15 @@ Show Password
 <h2>💊 Pharmacy Management System</h2>
 <p>Welcome, <b id="currentUser"></b></p>
 </div>
-<button class="logout" onclick="logout()">Logout</button>
+<button class="logout" id="logoutBtn">Logout ↪</button>
 </header>
 
 <nav>
-<button onclick="page('dashboard')">Dashboard</button>
-<button onclick="page('medicines')">Medicines</button>
-<button onclick="page('categories')">Categories</button>
-<button onclick="page('sales')">Sales</button>
-<button onclick="page('inventory')">Inventory</button>
+<button data-page="dashboard">Dashboard</button>
+<button data-page="medicines">Medicines</button>
+<button data-page="categories">Categories</button>
+<button data-page="sales">Sales</button>
+<button data-page="inventory">Inventory</button>
 </nav>
 
 <main>
@@ -168,12 +173,11 @@ step="1" placeholder="Quantity">
 
 <input id="expiry" type="date">
 
-<button onclick="add()">Save Medicine</button>
-<button class="danger" onclick="cancelEdit()">Cancel Edit</button>
+<button id="saveMedicine">Save Medicine</button>
+<button class="danger" id="cancelEdit">Cancel Edit</button>
 
 <br>
-<input id="search" placeholder="Search Medicine"
-oninput="render()">
+<input id="search" placeholder="Search Medicine">
 
 <div class="table-wrap">
 <table>
@@ -204,16 +208,18 @@ oninput="render()">
 <section id="sales">
 <h2>Sales Management</h2>
 <select id="product"></select>
-<input id="amount" type="number"
-min="1" step="1" placeholder="Quantity">
-<button onclick="sell()">Record Sale</button>
+<input id="amount" type="number" min="1"
+step="1" placeholder="Quantity">
+<button id="recordSale">Record Sale</button>
 
 <h3>Sales History</h3>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Medicine</th><th>Quantity</th>
-<th>Total</th><th>Date</th></tr>
+<tr>
+<th>Medicine</th><th>Quantity</th>
+<th>Total</th><th>Date</th>
+</tr>
 </thead>
 <tbody id="history"></tbody>
 </table>
@@ -225,8 +231,10 @@ min="1" step="1" placeholder="Quantity">
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Medicine</th><th>Stock</th>
-<th>Price</th><th>Expiry</th><th>Status</th></tr>
+<tr>
+<th>Medicine</th><th>Stock</th>
+<th>Price</th><th>Expiry</th><th>Status</th>
+</tr>
 </thead>
 <tbody id="stocks"></tbody>
 </table>
@@ -237,38 +245,65 @@ min="1" step="1" placeholder="Quantity">
 </div>
 
 <script>
+"use strict";
 
-// ACCOUNT STORAGE
-function getAccounts(){
+const el = id => document.getElementById(id);
+
+function getArray(key){
  try{
-  let a=JSON.parse(localStorage.getItem("accounts")||"[]");
-  return Array.isArray(a)?a:[];
- }catch(e){return []}
+  const data=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return [];}
+}
+
+function getAccounts(){
+ return getArray("pharmacy_accounts");
+}
+
+function showOnly(id){
+ ["signupPage","loginPage","app"].forEach(x=>{
+  el(x).style.display="none";
+ });
+ el(id).style.display="block";
+}
+
+function showSignup(){
+ showOnly("signupPage");
+}
+
+function showLogin(){
+ showOnly("loginPage");
+}
+
+function message(id,text){
+ el(id).textContent=text;
 }
 
 // SIGN UP
-function signup(event){
- event.preventDefault();
+el("signupForm").addEventListener("submit",function(e){
+ e.preventDefault();
 
- let full=el("regName").value.trim();
- let user=el("regUser").value.trim();
- let pass=el("regPass").value;
- let confirmPass=el("regConfirm").value;
-
- let accounts=getAccounts();
+ const full=el("regName").value.trim();
+ const user=el("regUser").value.trim();
+ const pass=el("regPass").value;
+ const confirmPass=el("regConfirm").value;
 
  if(pass.length<6){
-  msg("signupMessage","Password must be at least 6 characters.");
+  message("signupMessage","Password must have 6 characters or more.");
   return;
  }
 
  if(pass!==confirmPass){
-  msg("signupMessage","Passwords do not match.");
+  message("signupMessage","Passwords do not match!");
   return;
  }
 
- if(accounts.some(a=>a.username.toLowerCase()===user.toLowerCase())){
-  msg("signupMessage","Username already exists.");
+ let accounts=getAccounts();
+
+ if(accounts.some(a=>
+  a.username.toLowerCase()===user.toLowerCase()
+  )){
+  message("signupMessage","Username already exists!");
   return;
  }
 
@@ -278,106 +313,71 @@ function signup(event){
   password:pass
  });
 
- localStorage.setItem("accounts",JSON.stringify(accounts));
+ localStorage.setItem(
+  "pharmacy_accounts",JSON.stringify(accounts)
+ );
 
- alert("Account created successfully! Please login.");
+ alert("Registration successful! Please login.");
 
- el("regName").value="";
- el("regUser").value="";
- el("regPass").value="";
- el("regConfirm").value="";
-
+ el("signupForm").reset();
  showLogin();
-}
+});
 
 // LOGIN
-function login(event){
- event.preventDefault();
+el("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
 
- let user=el("loginUser").value.trim();
- let pass=el("loginPass").value;
+ const user=el("loginUser").value.trim();
+ const pass=el("loginPass").value;
 
- let account=getAccounts().find(a=>
+ const account=getAccounts().find(a=>
   a.username.toLowerCase()===user.toLowerCase()
   &&a.password===pass
  );
 
  if(!account){
-  msg("loginMessage","Incorrect username or password.");
+  message("loginMessage","Incorrect username or password!");
   return;
  }
 
- sessionStorage.setItem("loggedIn","yes");
- sessionStorage.setItem("activeUser",account.username);
+ sessionStorage.setItem("pharmacy_logged","yes");
+ sessionStorage.setItem("pharmacy_user",account.username);
 
  showApp();
-}
+});
 
 // LOGOUT
-function logout(){
+el("logoutBtn").addEventListener("click",function(){
  if(confirm("Are you sure you want to logout?")){
-  sessionStorage.removeItem("loggedIn");
-  sessionStorage.removeItem("activeUser");
-  el("app").style.display="none";
+  sessionStorage.removeItem("pharmacy_logged");
+  sessionStorage.removeItem("pharmacy_user");
   showLogin();
  }
-}
-
-// SHOW PAGES
-function showSignup(){
- el("signupPage").style.display="block";
- el("loginPage").style.display="none";
- el("app").style.display="none";
-}
-
-function showLogin(){
- el("signupPage").style.display="none";
- el("loginPage").style.display="block";
- el("app").style.display="none";
-}
-
-function showApp(){
- el("signupPage").style.display="none";
- el("loginPage").style.display="none";
- el("app").style.display="block";
- el("currentUser").textContent=
- sessionStorage.getItem("activeUser")||"User";
- render();
-}
+});
 
 // PASSWORD VISIBILITY
-function toggleSignup(){
- let type=el("showSignup").checked?"text":"password";
+el("showSignup").addEventListener("change",function(){
+ const type=this.checked?"text":"password";
  el("regPass").type=type;
  el("regConfirm").type=type;
-}
+});
 
-function toggleLogin(){
- el("loginPass").type=
- event.target.checked?"text":"password";
-}
+el("showLogin").addEventListener("change",function(){
+ el("loginPass").type=this.checked?"text":"password";
+});
 
-function msg(id,text){
- el(id).textContent=text;
-}
+// SWITCH AUTH PAGES
+el("goLogin").addEventListener("click",showLogin);
+el("goSignup").addEventListener("click",showSignup);
 
-// HELPER
-const el=id=>document.getElementById(id);
-
-function loadData(key){
- try{
-  let data=JSON.parse(localStorage.getItem(key)||"[]");
-  return Array.isArray(data)?data:[];
- }catch(e){return []}
-}
-
-let medicines=loadData("meds");
-let sales=loadData("sales");
+// MEDICINE DATA
+let medicines=getArray("pharmacy_meds");
+let sales=getArray("pharmacy_sales");
 let edit=null;
 
 function save(){
- localStorage.setItem("meds",JSON.stringify(medicines));
- localStorage.setItem("sales",JSON.stringify(sales));
+ localStorage.setItem("pharmacy_meds",JSON.stringify(medicines));
+ localStorage.setItem("pharmacy_sales",JSON.stringify(sales));
 }
 
 function safe(value){
@@ -388,34 +388,42 @@ function safe(value){
 
 // PAGE NAVIGATION
 function page(id){
- document.querySelectorAll("section").forEach(s=>
- s.classList.remove("active"));
+ document.querySelectorAll("section").forEach(s=>{
+  s.classList.remove("active");
+ });
  el(id).classList.add("active");
  render();
 }
 
-// ADD MEDICINE
-function add(){
- let n=el("name").value.trim();
- let p=el("price").value;
- let q=el("qty").value;
- let e=el("expiry").value;
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>page(btn.dataset.page));
+});
 
- if(!n||p===""||q===""||!e){
-  alert("Complete all fields.");
+// ADD / EDIT
+function addMedicine(){
+ const n=el("name").value.trim();
+ const p=el("price").value;
+ const q=el("qty").value;
+ const expiryDate=el("expiry").value;
+
+ if(!n||p===""||q===""||!expiryDate){
+  alert("Please complete all fields.");
   return;
  }
 
  if(!Number.isFinite(+p)||+p<0||
  !Number.isInteger(+q)||+q<0){
-  alert("Enter valid price and quantity.");
+  alert("Invalid price or quantity.");
   return;
  }
 
- let m={
+ const m={
   id:edit||Date.now(),
-  name:n,category:el("category").value,
-  price:+p,qty:+q,expiry:e
+  name:n,
+  category:el("category").value,
+  price:+p,
+  qty:+q,
+  expiry:expiryDate
  };
 
  if(edit){
@@ -427,7 +435,7 @@ function add(){
  cancelEdit();
  save();
  render();
- alert("Medicine saved!");
+ alert("Medicine saved successfully!");
 }
 
 function cancelEdit(){
@@ -438,9 +446,12 @@ function cancelEdit(){
  el("expiry").value="";
 }
 
-// EDIT
-function change(id){
- let m=medicines.find(x=>x.id===id);
+el("saveMedicine").addEventListener("click",addMedicine);
+el("cancelEdit").addEventListener("click",cancelEdit);
+el("search").addEventListener("input",render);
+
+function changeMedicine(id){
+ const m=medicines.find(x=>x.id===id);
  if(!m)return;
 
  edit=id;
@@ -453,9 +464,8 @@ function change(id){
  page("medicines");
 }
 
-// DELETE
-function remove(id){
- if(confirm("Delete medicine?")){
+function removeMedicine(id){
+ if(confirm("Delete this medicine?")){
   medicines=medicines.filter(m=>m.id!==id);
   save();
   render();
@@ -463,10 +473,10 @@ function remove(id){
 }
 
 // SALES
-function sell(){
- let m=medicines.find(x=>x.id==el("product").value);
- let n=Number(el("amount").value);
- let today=new Date().toISOString().slice(0,10);
+function recordSale(){
+ const m=medicines.find(x=>x.id==el("product").value);
+ const n=Number(el("amount").value);
+ const today=new Date().toISOString().slice(0,10);
 
  if(!m||!Number.isInteger(n)||n<1||n>m.qty){
   alert("Check medicine and quantity.");
@@ -490,13 +500,15 @@ function sell(){
  save();
  render();
  el("amount").value="";
- alert("Sale recorded!");
+ alert("Sale recorded successfully!");
 }
+
+el("recordSale").addEventListener("click",recordSale);
 
 // RENDER
 function render(){
 
- let q=el("search").value.toLowerCase();
+ const q=el("search").value.toLowerCase();
 
  el("list").innerHTML=medicines
  .filter(m=>m.name.toLowerCase().includes(q))
@@ -504,15 +516,15 @@ function render(){
  <tr>
  <td>${safe(m.name)}</td>
  <td>${safe(m.category)}</td>
- <td>₱${m.price.toFixed(2)}</td>
+ <td>₱${Number(m.price).toFixed(2)}</td>
  <td>${m.qty}</td>
  <td>${safe(m.expiry)}</td>
  <td>
- <button onclick="change(${Number(m.id)})">Edit</button>
- <button class="danger"
- onclick="remove(${Number(m.id)})">Delete</button>
+ <button data-edit="${m.id}">Edit</button>
+ <button class="danger" data-delete="${m.id}">Delete</button>
  </td>
- </tr>`).join("");
+ </tr>
+ `).join("");
 
  el("total").textContent=medicines.length;
  el("stock").textContent=
@@ -522,8 +534,8 @@ function render(){
  el("sold").textContent=sales.length;
 
  el("product").innerHTML=medicines.map(m=>`
- <option value="${Number(m.id)}">
- ${safe(m.name)} (${m.qty})
+ <option value="${m.id}">
+ ${safe(m.name)} (${m.qty} available)
  </option>`).join("");
 
  el("history").innerHTML=sales.map(s=>`
@@ -534,25 +546,44 @@ function render(){
  <td>${safe(s.date)}</td>
  </tr>`).join("");
 
- let today=new Date().toISOString().slice(0,10);
+ const today=new Date().toISOString().slice(0,10);
 
  el("stocks").innerHTML=medicines.map(m=>{
- let status=m.expiry<today?"EXPIRED":
- m.qty<=10?"LOW STOCK":"AVAILABLE";
+  const status=m.expiry<today?"EXPIRED":
+   m.qty<=10?"LOW STOCK":"AVAILABLE";
 
- return `<tr>
- <td>${safe(m.name)}</td>
- <td>${m.qty}</td>
- <td>₱${m.price.toFixed(2)}</td>
- <td>${safe(m.expiry)}</td>
- <td>${status}</td>
- </tr>`;
+  return `
+  <tr>
+  <td>${safe(m.name)}</td>
+  <td>${m.qty}</td>
+  <td>₱${Number(m.price).toFixed(2)}</td>
+  <td>${safe(m.expiry)}</td>
+  <td>${status}</td>
+  </tr>`;
  }).join("");
 }
 
-// SESSION CHECK
-if(sessionStorage.getItem("loggedIn")==="yes"
- &&sessionStorage.getItem("activeUser")){
+// TABLE ACTIONS
+el("list").addEventListener("click",function(e){
+ const editId=e.target.dataset.edit;
+ const deleteId=e.target.dataset.delete;
+
+ if(editId)changeMedicine(Number(editId));
+ if(deleteId)removeMedicine(Number(deleteId));
+});
+
+// OPEN SIGN UP FIRST
+function showApp(){
+ showOnly("app");
+ el("currentUser").textContent=
+ sessionStorage.getItem("pharmacy_user")||"User";
+ render();
+}
+
+if(
+ sessionStorage.getItem("pharmacy_logged")==="yes" &&
+ sessionStorage.getItem("pharmacy_user")
+){
  showApp();
 }else{
  showSignup();
@@ -561,8 +592,3 @@ if(sessionStorage.getItem("loggedIn")==="yes"
 </script>
 </body>
 </html>
-
-
-
- 
- 
