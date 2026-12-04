@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pharmacy Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f1f5fa;margin:0;color:#24344d}
+header{background:#1769aa;color:white;padding:20px}
+nav,main{padding:15px}
+button{padding:10px;border:0;border-radius:6px;background:#1769aa;color:white;margin:3px;cursor:pointer}
+input,select{padding:10px;margin:5px;border:1px solid #ccc;border-radius:5px}
+section{display:none;background:white;padding:18px;margin:10px;border-radius:10px}
+section.active{display:block}
+.card{display:inline-block;background:#e7f2ff;padding:20px;margin:5px;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+</style>
+</head>
+<body>
+
+<header>
+<h2>💊 Pharmacy Management System</h2>
+<p>Medicine Inventory Management</p>
+</header>
+
+<nav>
+<button onclick="page('dashboard')">Dashboard</button>
+<button onclick="page('medicines')">Medicines</button>
+<button onclick="page('categories')">Categories</button>
+<button onclick="page('sales')">Sales</button>
+<button onclick="page('inventory')">Inventory</button>
+</nav>
+
+<main>
+<section id="dashboard" class="active">
+<h2>Dashboard</h2>
+<div class="card">Medicines: <b id="total">0</b></div>
+<div class="card">Stock: <b id="stock">0</b></div>
+<div class="card">Low Stock: <b id="low">0</b></div>
+<div class="card">Sales: <b id="sold">0</b></div>
+</section>
+
+<section id="medicines">
+<h2>Medicine Management</h2>
+<input id="name" placeholder="Medicine Name">
+<select id="category">
+<option>Analgesics</option><option>Antibiotics</option>
+<option>Vitamins</option><option>Antihistamines</option>
+<option>Antacids</option><option>Antiseptics</option>
+<option>Cough and Cold</option><option>Other</option>
+</select>
+<input id="price" type="number" placeholder="Price">
+<input id="qty" type="number" placeholder="Quantity">
+<input id="expiry" type="date">
+<button onclick="add()">Save Medicine</button>
+<input id="search" placeholder="Search medicine" oninput="render()">
+<table>
+<thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Action</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</section>
+
+<section id="categories">
+<h2>Medicine Categories</h2>
+<p>Analgesics</p><p>Antibiotics</p><p>Vitamins</p>
+<p>Antihistamines</p><p>Antacids</p><p>Antiseptics</p>
+<p>Cough and Cold</p><p>Other</p>
+</section>
+
+<section id="sales">
+<h2>Sales Management</h2>
+<select id="product"></select>
+<input id="amount" type="number" min="1" placeholder="Quantity">
+<button onclick="sell()">Record Sale</button>
+<h3>Sales History</h3>
+<table><tbody id="history"></tbody></table>
+</section>
+
+<section id="inventory">
+<h2>Inventory</h2>
+<table><tbody id="stocks"></tbody></table>
+</section>
+</main>
+
+<script>
+let medicines=JSON.parse(localStorage.meds||"[]");
+let sales=JSON.parse(localStorage.sales||"[]");
+let edit=null;
+
+function page(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+render();
+}
+
+function save(){
+localStorage.meds=JSON.stringify(medicines);
+localStorage.sales=JSON.stringify(sales);
+}
+
+function add(){
+let m={
+id:edit||Date.now(),name:name.value.trim(),
+category:category.value,price:+price.value,
+qty:+qty.value,expiry:expiry.value
+};
+if(!m.name||!price.value||!qty.value||!m.expiry)
+return alert("Complete all fields.");
+if(edit)medicines=medicines.map(x=>x.id===edit?m:x);
+else medicines.push(m);
+edit=null;
+name.value=price.value=qty.value=expiry.value="";
+save();render();
+}
+
+function remove(id){
+if(confirm("Delete medicine?")){
+medicines=medicines.filter(m=>m.id!==id);
+save();render();
+}
+}
+
+function change(id){
+let m=medicines.find(x=>x.id===id);
+edit=id;
+name.value=m.name;category.value=m.category;
+price.value=m.price;qty.value=m.qty;expiry.value=m.expiry;
+page("medicines");
+}
+
+function sell(){
+let m=medicines.find(x=>x.id==product.value);
+let n=+amount.value;
+if(!m||!Number.isInteger(n)||n<1||n>m.qty)
+return alert("Check medicine and quantity.");
+if(m.expiry<new Date().toISOString().slice(0,10))
+return alert("Expired medicine cannot be sold.");
+m.qty-=n;
+sales.push({name:m.name,qty:n,total:m.price*n});
+save();render();amount.value="";
+}
+
+function render(){
+let q=(search.value||"").toLowerCase();
+list.innerHTML=medicines.filter(m=>m.name.toLowerCase().includes(q)).map(m=>
+`<tr><td>${m.name}</td><td>${m.category}</td>
+<td>₱${m.price}</td><td>${m.qty}</td><td>${m.expiry}</td>
+<td><button onclick="change(${m.id})">Edit</button>
+<button onclick="remove(${m.id})">Delete</button></td></tr>`).join("");
+
+total.textContent=medicines.length;
+stock.textContent=medicines.reduce((a,m)=>a+m.qty,0);
+low.textContent=medicines.filter(m=>m.qty<=10).length;
+sold.textContent=sales.length;
+
+product.innerHTML=medicines.map(m=>
+`<option value="${m.id}">${m.name} (${m.qty})</option>`).join("");
+
+stocks.innerHTML=medicines.map(m=>
+`
