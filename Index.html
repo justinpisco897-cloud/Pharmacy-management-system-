@@ -9,40 +9,35 @@
 <style>
 *{box-sizing:border-box}
 body{
- font-family:Arial,sans-serif;
- background:#f1f5fa;
+ font-family:Arial;background:#f1f5fa;
  margin:0;color:#24344d
 }
 header{
- background:#1769aa;color:white;
- padding:18px;display:flex;
- justify-content:space-between;
+ background:#1769aa;color:white;padding:18px;
+ display:flex;justify-content:space-between;
  align-items:center;flex-wrap:wrap
 }
-header h2{margin:0}
-nav{padding:12px;background:#fff}
+nav{padding:12px;background:white}
 button{
- padding:10px 14px;border:0;
- border-radius:6px;background:#1769aa;
- color:white;margin:3px;cursor:pointer
+ padding:11px 15px;border:0;border-radius:6px;
+ background:#1769aa;color:white;margin:3px;
+ cursor:pointer
 }
-button:hover{background:#104d80}
-.logout{background:#d93636}
+button:hover{opacity:.85}
+.logout,.danger{background:#d93636}
 input,select{
  padding:11px;margin:5px;
  border:1px solid #ccc;border-radius:5px;
  max-width:100%
 }
 section{
- display:none;background:white;
- padding:18px;margin:10px;
- border-radius:10px
+ display:none;background:white;padding:18px;
+ margin:10px;border-radius:10px
 }
 section.active{display:block}
 .card{
  display:inline-block;background:#e7f2ff;
- padding:20px;margin:5px;
- border-radius:10px;min-width:130px
+ padding:20px;margin:5px;border-radius:10px
 }
 table{
  width:100%;border-collapse:collapse;
@@ -53,52 +48,82 @@ td,th{
  text-align:left
 }
 .table-wrap{overflow-x:auto}
-#loginPage{
- max-width:400px;margin:70px auto;
- background:white;padding:25px;
- border-radius:12px;
- box-shadow:0 3px 15px #0002;
- text-align:center
+.auth{
+ max-width:420px;background:white;
+ margin:45px auto;padding:25px;
+ border-radius:12px;text-align:center;
+ box-shadow:0 3px 15px #0002
 }
-#loginPage input{
- width:95%;margin:10px 0
-}
-#loginPage button{width:95%;margin-top:10px}
+.auth input{width:95%;margin:8px 0}
+.auth button{width:95%;margin-top:10px}
+.auth a{color:#1769aa;cursor:pointer}
 #app{display:none}
-.danger{background:#d93636}
-small{color:#666}
+.message{color:red}
 </style>
 </head>
 
 <body>
 
+<!-- SIGN UP PAGE -->
+<div id="signupPage" class="auth">
+<h1>💊 Pharmacy</h1>
+<h2>Create Account</h2>
+<p>Register your pharmacy account</p>
+
+<form onsubmit="signup(event)">
+<input id="regName" placeholder="Full Name" required>
+<input id="regUser" placeholder="Username" required>
+<input id="regPass" type="password"
+placeholder="Password (minimum 6 characters)" minlength="6" required>
+<input id="regConfirm" type="password"
+placeholder="Confirm Password" required>
+
+<label>
+<input type="checkbox" id="showSignup"
+onchange="toggleSignup()"> Show Password
+</label>
+
+<button type="submit">SIGN UP</button>
+</form>
+
+<p id="signupMessage" class="message"></p>
+<p>Already have an account?
+<a onclick="showLogin()">Login here</a></p>
+</div>
+
 <!-- LOGIN PAGE -->
-<div id="loginPage">
-<h1>💊 Pharmacy Login</h1>
+<div id="loginPage" class="auth" style="display:none">
+<h1>💊 Pharmacy</h1>
+<h2>Login</h2>
 <p>Pharmacy Management System</p>
 
 <form onsubmit="login(event)">
-<input id="username" placeholder="Username" required>
-<input id="password" type="password"
+<input id="loginUser" placeholder="Username" required>
+<input id="loginPass" type="password"
 placeholder="Password" required>
+
+<label>
+<input type="checkbox" onchange="toggleLogin()">
+Show Password
+</label>
+
 <button type="submit">LOGIN</button>
 </form>
 
-<p id="loginError" style="color:red"></p>
-<small>Authorized personnel only</small>
+<p id="loginMessage" class="message"></p>
+<p>Don't have an account?
+<a onclick="showSignup()">Sign Up</a></p>
 </div>
 
-<!-- MAIN APPLICATION -->
+<!-- MAIN APP -->
 <div id="app">
 
 <header>
 <div>
 <h2>💊 Pharmacy Management System</h2>
-<p>Medicine Inventory Management</p>
+<p>Welcome, <b id="currentUser"></b></p>
 </div>
-<button class="logout" onclick="logout()">
-Logout ↪
-</button>
+<button class="logout" onclick="logout()">Logout</button>
 </header>
 
 <nav>
@@ -111,24 +136,14 @@ Logout ↪
 
 <main>
 
-<!-- DASHBOARD -->
 <section id="dashboard" class="active">
 <h2>Dashboard</h2>
-
-<div class="card">Medicines:
-<b id="total">0</b></div>
-
-<div class="card">Stock:
-<b id="stock">0</b></div>
-
-<div class="card">Low Stock:
-<b id="low">0</b></div>
-
-<div class="card">Sales:
-<b id="sold">0</b></div>
+<div class="card">Medicines: <b id="total">0</b></div>
+<div class="card">Stock: <b id="stock">0</b></div>
+<div class="card">Low Stock: <b id="low">0</b></div>
+<div class="card">Sales: <b id="sold">0</b></div>
 </section>
 
-<!-- MEDICINES -->
 <section id="medicines">
 <h2>Medicine Management</h2>
 
@@ -145,11 +160,11 @@ Logout ↪
 <option>Other</option>
 </select>
 
-<input id="price" type="number"
-min="0" step="0.01" placeholder="Price">
+<input id="price" type="number" min="0"
+step="0.01" placeholder="Price">
 
-<input id="qty" type="number"
-min="0" step="1" placeholder="Quantity">
+<input id="qty" type="number" min="0"
+step="1" placeholder="Quantity">
 
 <input id="expiry" type="date">
 
@@ -157,19 +172,16 @@ min="0" step="1" placeholder="Quantity">
 <button class="danger" onclick="cancelEdit()">Cancel Edit</button>
 
 <br>
-<input id="search" placeholder="Search medicine"
+<input id="search" placeholder="Search Medicine"
 oninput="render()">
 
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Category</th>
-<th>Price</th>
-<th>Stock</th>
-<th>Expiry</th>
-<th>Action</th>
+<th>Name</th><th>Category</th>
+<th>Price</th><th>Stock</th>
+<th>Expiry</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="list"></tbody>
@@ -177,7 +189,6 @@ oninput="render()">
 </div>
 </section>
 
-<!-- CATEGORIES -->
 <section id="categories">
 <h2>Medicine Categories</h2>
 <p>Analgesics</p>
@@ -190,47 +201,32 @@ oninput="render()">
 <p>Other</p>
 </section>
 
-<!-- SALES -->
 <section id="sales">
 <h2>Sales Management</h2>
-
 <select id="product"></select>
-
 <input id="amount" type="number"
 min="1" step="1" placeholder="Quantity">
-
 <button onclick="sell()">Record Sale</button>
 
 <h3>Sales History</h3>
 <div class="table-wrap">
 <table>
 <thead>
-<tr>
-<th>Medicine</th>
-<th>Quantity</th>
-<th>Total</th>
-<th>Date</th>
-</tr>
+<tr><th>Medicine</th><th>Quantity</th>
+<th>Total</th><th>Date</th></tr>
 </thead>
 <tbody id="history"></tbody>
 </table>
 </div>
 </section>
 
-<!-- INVENTORY -->
 <section id="inventory">
 <h2>Inventory</h2>
-
 <div class="table-wrap">
 <table>
 <thead>
-<tr>
-<th>Medicine</th>
-<th>Stock</th>
-<th>Price</th>
-<th>Expiry</th>
-<th>Status</th>
-</tr>
+<tr><th>Medicine</th><th>Stock</th>
+<th>Price</th><th>Expiry</th><th>Status</th></tr>
 </thead>
 <tbody id="stocks"></tbody>
 </table>
@@ -242,43 +238,132 @@ min="1" step="1" placeholder="Quantity">
 
 <script>
 
-// LOGIN SETTINGS
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "admin123";
+// ACCOUNT STORAGE
+function getAccounts(){
+ try{
+  let a=JSON.parse(localStorage.getItem("accounts")||"[]");
+  return Array.isArray(a)?a:[];
+ }catch(e){return []}
+}
 
+// SIGN UP
+function signup(event){
+ event.preventDefault();
+
+ let full=el("regName").value.trim();
+ let user=el("regUser").value.trim();
+ let pass=el("regPass").value;
+ let confirmPass=el("regConfirm").value;
+
+ let accounts=getAccounts();
+
+ if(pass.length<6){
+  msg("signupMessage","Password must be at least 6 characters.");
+  return;
+ }
+
+ if(pass!==confirmPass){
+  msg("signupMessage","Passwords do not match.");
+  return;
+ }
+
+ if(accounts.some(a=>a.username.toLowerCase()===user.toLowerCase())){
+  msg("signupMessage","Username already exists.");
+  return;
+ }
+
+ accounts.push({
+  name:full,
+  username:user,
+  password:pass
+ });
+
+ localStorage.setItem("accounts",JSON.stringify(accounts));
+
+ alert("Account created successfully! Please login.");
+
+ el("regName").value="";
+ el("regUser").value="";
+ el("regPass").value="";
+ el("regConfirm").value="";
+
+ showLogin();
+}
+
+// LOGIN
 function login(event){
  event.preventDefault();
 
- let u=document.getElementById("username").value;
- let p=document.getElementById("password").value;
+ let user=el("loginUser").value.trim();
+ let pass=el("loginPass").value;
 
- if(u===ADMIN_USER && p===ADMIN_PASS){
-  sessionStorage.setItem("loggedIn","yes");
-  showApp();
- }else{
-  document.getElementById("loginError").textContent=
-  "Incorrect username or password!";
+ let account=getAccounts().find(a=>
+  a.username.toLowerCase()===user.toLowerCase()
+  &&a.password===pass
+ );
+
+ if(!account){
+  msg("loginMessage","Incorrect username or password.");
+  return;
  }
+
+ sessionStorage.setItem("loggedIn","yes");
+ sessionStorage.setItem("activeUser",account.username);
+
+ showApp();
 }
 
-function showApp(){
- document.getElementById("loginPage").style.display="none";
- document.getElementById("app").style.display="block";
- render();
-}
-
+// LOGOUT
 function logout(){
  if(confirm("Are you sure you want to logout?")){
   sessionStorage.removeItem("loggedIn");
-  document.getElementById("app").style.display="none";
-  document.getElementById("loginPage").style.display="block";
-  document.getElementById("username").value="";
-  document.getElementById("password").value="";
-  document.getElementById("loginError").textContent="";
+  sessionStorage.removeItem("activeUser");
+  el("app").style.display="none";
+  showLogin();
  }
 }
 
-// LOAD DATA
+// SHOW PAGES
+function showSignup(){
+ el("signupPage").style.display="block";
+ el("loginPage").style.display="none";
+ el("app").style.display="none";
+}
+
+function showLogin(){
+ el("signupPage").style.display="none";
+ el("loginPage").style.display="block";
+ el("app").style.display="none";
+}
+
+function showApp(){
+ el("signupPage").style.display="none";
+ el("loginPage").style.display="none";
+ el("app").style.display="block";
+ el("currentUser").textContent=
+ sessionStorage.getItem("activeUser")||"User";
+ render();
+}
+
+// PASSWORD VISIBILITY
+function toggleSignup(){
+ let type=el("showSignup").checked?"text":"password";
+ el("regPass").type=type;
+ el("regConfirm").type=type;
+}
+
+function toggleLogin(){
+ el("loginPass").type=
+ event.target.checked?"text":"password";
+}
+
+function msg(id,text){
+ el(id).textContent=text;
+}
+
+// HELPER
+const el=id=>document.getElementById(id);
+
 function loadData(key){
  try{
   let data=JSON.parse(localStorage.getItem(key)||"[]");
@@ -290,14 +375,11 @@ let medicines=loadData("meds");
 let sales=loadData("sales");
 let edit=null;
 
-const el=id=>document.getElementById(id);
-
 function save(){
  localStorage.setItem("meds",JSON.stringify(medicines));
  localStorage.setItem("sales",JSON.stringify(sales));
 }
 
-// ESCAPE DISPLAY TEXT
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,
  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
@@ -306,39 +388,34 @@ function safe(value){
 
 // PAGE NAVIGATION
 function page(id){
- document.querySelectorAll("section").forEach(s=>{
-  s.classList.remove("active");
- });
+ document.querySelectorAll("section").forEach(s=>
+ s.classList.remove("active"));
  el(id).classList.add("active");
  render();
 }
 
-// ADD OR EDIT MEDICINE
+// ADD MEDICINE
 function add(){
-
  let n=el("name").value.trim();
  let p=el("price").value;
  let q=el("qty").value;
  let e=el("expiry").value;
 
  if(!n||p===""||q===""||!e){
-  alert("Please complete all fields.");
+  alert("Complete all fields.");
   return;
  }
 
  if(!Number.isFinite(+p)||+p<0||
  !Number.isInteger(+q)||+q<0){
-  alert("Please enter valid price and quantity.");
+  alert("Enter valid price and quantity.");
   return;
  }
 
  let m={
   id:edit||Date.now(),
-  name:n,
-  category:el("category").value,
-  price:+p,
-  qty:+q,
-  expiry:e
+  name:n,category:el("category").value,
+  price:+p,qty:+q,expiry:e
  };
 
  if(edit){
@@ -350,7 +427,7 @@ function add(){
  cancelEdit();
  save();
  render();
- alert("Medicine saved successfully!");
+ alert("Medicine saved!");
 }
 
 function cancelEdit(){
@@ -361,16 +438,7 @@ function cancelEdit(){
  el("expiry").value="";
 }
 
-// DELETE MEDICINE
-function remove(id){
- if(confirm("Delete this medicine?")){
-  medicines=medicines.filter(m=>m.id!==id);
-  save();
-  render();
- }
-}
-
-// EDIT MEDICINE
+// EDIT
 function change(id){
  let m=medicines.find(x=>x.id===id);
  if(!m)return;
@@ -385,18 +453,25 @@ function change(id){
  page("medicines");
 }
 
-// RECORD SALE
-function sell(){
+// DELETE
+function remove(id){
+ if(confirm("Delete medicine?")){
+  medicines=medicines.filter(m=>m.id!==id);
+  save();
+  render();
+ }
+}
 
+// SALES
+function sell(){
  let m=medicines.find(x=>x.id==el("product").value);
  let n=Number(el("amount").value);
+ let today=new Date().toISOString().slice(0,10);
 
  if(!m||!Number.isInteger(n)||n<1||n>m.qty){
   alert("Check medicine and quantity.");
   return;
  }
-
- let today=new Date().toISOString().slice(0,10);
 
  if(m.expiry<today){
   alert("Expired medicine cannot be sold.");
@@ -415,17 +490,16 @@ function sell(){
  save();
  render();
  el("amount").value="";
- alert("Sale recorded successfully!");
+ alert("Sale recorded!");
 }
 
-// DISPLAY DATA
+// RENDER
 function render(){
 
- let search=el("search").value.toLowerCase();
+ let q=el("search").value.toLowerCase();
 
- // MEDICINE LIST
  el("list").innerHTML=medicines
- .filter(m=>m.name.toLowerCase().includes(search))
+ .filter(m=>m.name.toLowerCase().includes(q))
  .map(m=>`
  <tr>
  <td>${safe(m.name)}</td>
@@ -438,61 +512,57 @@ function render(){
  <button class="danger"
  onclick="remove(${Number(m.id)})">Delete</button>
  </td>
- </tr>
- `).join("");
+ </tr>`).join("");
 
- // DASHBOARD
  el("total").textContent=medicines.length;
-
  el("stock").textContent=
  medicines.reduce((a,m)=>a+m.qty,0);
-
  el("low").textContent=
  medicines.filter(m=>m.qty<=10).length;
-
  el("sold").textContent=sales.length;
 
- // SALES PRODUCT SELECT
  el("product").innerHTML=medicines.map(m=>`
  <option value="${Number(m.id)}">
- ${safe(m.name)} (${m.qty} available)
- </option>
- `).join("");
+ ${safe(m.name)} (${m.qty})
+ </option>`).join("");
 
- // SALES HISTORY
  el("history").innerHTML=sales.map(s=>`
  <tr>
  <td>${safe(s.name)}</td>
  <td>${s.qty}</td>
  <td>₱${Number(s.total).toFixed(2)}</td>
  <td>${safe(s.date)}</td>
- </tr>
- `).join("");
+ </tr>`).join("");
 
- // INVENTORY
+ let today=new Date().toISOString().slice(0,10);
+
  el("stocks").innerHTML=medicines.map(m=>{
+ let status=m.expiry<today?"EXPIRED":
+ m.qty<=10?"LOW STOCK":"AVAILABLE";
 
-  let status=m.expiry<
-  new Date().toISOString().slice(0,10)
-  ?"EXPIRED":m.qty<=10
-  ?"LOW STOCK":"AVAILABLE";
-
-  return `
-  <tr>
-  <td>${safe(m.name)}</td>
-  <td>${m.qty}</td>
-  <td>₱${m.price.toFixed(2)}</td>
-  <td>${safe(m.expiry)}</td>
-  <td>${status}</td>
-  </tr>`;
+ return `<tr>
+ <td>${safe(m.name)}</td>
+ <td>${m.qty}</td>
+ <td>₱${m.price.toFixed(2)}</td>
+ <td>${safe(m.expiry)}</td>
+ <td>${status}</td>
+ </tr>`;
  }).join("");
 }
 
-// AUTO LOGIN CHECK
-if(sessionStorage.getItem("loggedIn")==="yes"){
+// SESSION CHECK
+if(sessionStorage.getItem("loggedIn")==="yes"
+ &&sessionStorage.getItem("activeUser")){
  showApp();
+}else{
+ showSignup();
 }
 
 </script>
 </body>
 </html>
+
+
+
+ 
+ 
