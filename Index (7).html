@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f5fa;margin:0;color:#24344d
+}
+header{
+ background:#1769aa;color:white;padding:18px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap
+}
+nav{padding:12px;background:white}
+button{
+ padding:11px 15px;border:0;border-radius:6px;
+ background:#1769aa;color:white;margin:3px;
+ cursor:pointer
+}
+button:disabled{opacity:.6;cursor:wait}
+.logout,.danger{background:#d93636}
+input,select{
+ padding:11px;margin:5px;
+ border:1px solid #ccc;border-radius:5px;
+ max-width:100%
+}
+section{
+ display:none;background:white;padding:18px;
+ margin:10px;border-radius:10px
+}
+section.active{display:block}
+.card{
+ display:inline-block;background:#e7f2ff;
+ padding:20px;margin:5px;border-radius:10px
+}
+table{
+ width:100%;border-collapse:collapse;
+ margin-top:15px;min-width:600px
+}
+td,th{
+ padding:10px;border-bottom:1px solid #ddd;
+ text-align:left
+}
+.table-wrap{overflow-x:auto}
+.auth{
+ width:92%;max-width:420px;
+ margin:35px auto;background:white;
+ padding:25px;border-radius:12px;
+ box-shadow:0 3px 15px #0002;
+ text-align:center
+}
+.auth input:not([type=checkbox]){
+ width:100%;margin:9px 0
+}
+.auth button{width:100%;margin-top:12px}
+.auth a{color:#1769aa;cursor:pointer}
+.auth p{line-height:1.5}
+#app{display:none}
+.message{color:red}
+#status{padding:8px 15px;color:#d93636;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<!-- SIGN UP -->
+<div id="signupPage" class="auth" style="display:none">
+<h1>💊 Pharmacy</h1>
+<h2>Create Account</h2>
+<p>Register your pharmacy account</p>
+
+<form id="signupForm">
+<input id="regName" placeholder="Full Name" required>
+<input id="regUser" placeholder="Username (letters, numbers, . _ -)" required>
+<input id="regPass" type="password"
+placeholder="Password (minimum 6 characters)"
+minlength="6" required>
+<input id="regConfirm" type="password"
+placeholder="Confirm Password" required>
+
+<label>
+<input type="checkbox" id="showSignup">
+Show Password
+</label>
+
+<button type="submit">SIGN UP</button>
+</form>
+
+<p id="signupMessage" class="message"></p>
+
+<p>Already have an account?
+<a id="goLogin">Login here</a></p>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="auth" style="display:none">
+<h1>💊 Pharmacy</h1>
+<h2>Welcome Back!</h2>
+<p>Login to your account</p>
+
+<form id="loginForm">
+<input id="loginUser" placeholder="Username" required>
+<input id="loginPass" type="password"
+placeholder="Password" required>
+
+<label>
+<input type="checkbox" id="showLogin">
+Show Password
+</label>
+
+<button type="submit">LOGIN</button>
+</form>
+
+<p id="loginMessage" class="message"></p>
+
+<p>Don't have an account?
+<a id="goSignup">Sign Up here</a></p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+<header>
+<div>
+<h2>💊 Pharmacy Management System</h2>
+<p>Welcome, <b id="currentUser"></b></p>
+</div>
+<button class="logout" id="logoutBtn">Logout ↪</button>
+</header>
+<div id="status"></div>
+
+<nav>
+<button data-page="dashboard">Dashboard</button>
+<button data-page="medicines">Medicines</button>
+<button data-page="categories">Categories</button>
+<button data-page="sales">Sales</button>
+<button data-page="inventory">Inventory</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="active">
+<h2>Dashboard</h2>
+<div class="card">Medicines: <b id="total">0</b></div>
+<div class="card">Stock: <b id="stock">0</b></div>
+<div class="card">Low Stock: <b id="low">0</b></div>
+<div class="card">Sales: <b id="sold">0</b></div>
+</section>
+
+<section id="medicines">
+<h2>Medicine Management</h2>
+
+<input id="name" placeholder="Medicine Name">
+
+<select id="category">
+<option>Analgesics</option>
+<option>Antibiotics</option>
+<option>Vitamins</option>
+<option>Antihistamines</option>
+<option>Antacids</option>
+<option>Antiseptics</option>
+<option>Cough and Cold</option>
+<option>Other</option>
+</select>
+
+<input id="price" type="number" min="0"
+step="0.01" placeholder="Price">
+
+<input id="qty" type="number" min="0"
+step="1" placeholder="Quantity">
+
+<input id="expiry" type="date">
+
+<button id="saveMedicine">Save Medicine</button>
+<button class="danger" id="cancelEdit">Cancel Edit</button>
+
+<br>
+<input id="search" placeholder="Search Medicine">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Name</th><th>Category</th>
+<th>Price</th><th>Stock</th>
+<th>Expiry</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+</section>
+
+<section id="categories">
+<h2>Medicine Categories</h2>
+<p>Analgesics</p>
+<p>Antibiotics</p>
+<p>Vitamins</p>
+<p>Antihistamines</p>
+<p>Antacids</p>
+<p>Antiseptics</p>
+<p>Cough and Cold</p>
+<p>Other</p>
+</section>
+
+<section id="sales">
+<h2>Sales Management</h2>
+<select id="product"></select>
+<input id="amount" type="number" min="1"
+step="1" placeholder="Quantity">
+<button id="recordSale">Record Sale</button>
+
+<h3>Sales History</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Medicine</th><th>Quantity</th>
+<th>Total</th><th>Date</th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+</section>
+
+<section id="inventory">
+<h2>Inventory</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Medicine</th><th>Stock</th>
+<th>Price</th><th>Expiry</th><th>Status</th>
+</tr>
+</thead>
+<tbody id="stocks"></tbody>
+</table>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+
+// ====== PUT YOUR SUPABASE DETAILS HERE ======
+// Supabase dashboard > Project Settings > API
+const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
+// ============================================
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const el = id => document.getElementById(id);
+
+// Supabase signs in with email, so the username is turned into
+// a hidden email behind the scenes. Users never see it.
+const EMAIL_DOMAIN = "pharmacy.app";
+const toEmail = u => u.trim().toLowerCase() + "@" + EMAIL_DOMAIN;
+const validUsername = u => /^[a-zA-Z0-9._-]{3,30}$/.test(u);
+
+let medicines = [];
+let sales = [];
+let edit = null;
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,
+ c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"}[c]));
+}
+
+function showOnly(id){
+ ["signupPage","loginPage","app"].forEach(x=>{
+  el(x).style.display="none";
+ });
+ el(id).style.display="block";
+}
+
+function showSignup(){ showOnly("signupPage"); }
+function showLogin(){ showOnly("loginPage"); }
+function message(id,text){ el(id).textContent=text; }
+function setStatus(text){ el("status").textContent=text||""; }
+
+// ---------- SIGN UP ----------
+el("signupForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ message("signupMessage","");
+
+ const full=el("regName").value.trim();
+ const user=el("regUser").value.trim();
+ const pass=el("regPass").value;
+ const confirmPass=el("regConfirm").value;
+
+ if(!validUsername(user)){
+  message("signupMessage","Username must be 3-30 characters: letters, numbers, . _ -");
+  return;
+ }
+ if(pass.length<6){
+  message("signupMessage","Password must have 6 characters or more.");
+  return;
+ }
+ if(pass!==confirmPass){
+  message("signupMessage","Passwords do not match!");
+  return;
+ }
+
+ const btn=this.querySelector("button");
+ btn.disabled=true;
+ const {data,error}=await db.auth.signUp({
+  email:toEmail(user),
+  password:pass,
+  options:{data:{full_name:full,username:user}}
+ });
+ btn.disabled=false;
+
+ if(error){
+  message("signupMessage",
+   /already|registered/i.test(error.message)
+   ?"Username already exists!":error.message);
+  return;
+ }
+
+ // Signing up may start a session; make the user log in like before
+ if(data.session) await db.auth.signOut();
+
+ alert("Registration successful! Please login.");
+ el("signupForm").reset();
+ showLogin();
+});
+
+// ---------- LOGIN ----------
+el("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ message("loginMessage","");
+
+ const btn=this.querySelector("button");
+ btn.disabled=true;
+ const {error}=await db.auth.signInWithPassword({
+  email:toEmail(el("loginUser").value),
+  password:el("loginPass").value
+ });
+ btn.disabled=false;
+
+ if(error){
+  message("loginMessage",
+   /confirm/i.test(error.message)
+   ?"Email confirmation is still on in Supabase. Turn it off (see setup notes)."
+   :"Incorrect username or password!");
+  return;
+ }
+ el("loginForm").reset();
+ showApp();
+});
+
+// ---------- LOGOUT ----------
+el("logoutBtn").addEventListener("click",async function(){
+ if(confirm("Are you sure you want to logout?")){
+  await db.auth.signOut();
+  medicines=[]; sales=[];
+  showLogin();
+ }
+});
+
+// PASSWORD VISIBILITY
+el("showSignup").addEventListener("change",function(){
+ const type=this.checked?"text":"password";
+ el("regPass").type=type;
+ el("regConfirm").type=type;
+});
+el("showLogin").addEventListener("change",function(){
+ el("loginPass").type=this.checked?"text":"password";
+});
+
+// SWITCH AUTH PAGES
+el("goLogin").addEventListener("click",showLogin);
+el("goSignup").addEventListener("click",showSignup);
+
+// ---------- DATA ----------
+async function loadData(){
+ setStatus("");
+ const [m,s]=await Promise.all([
+  db.from("medicines").select("*").order("name"),
+  db.from("sales").select("*").order("created_at",{ascending:false})
+ ]);
+ if(m.error||s.error){
+  setStatus("Could not load data: "+(m.error||s.error).message);
+  return;
+ }
+ medicines=m.data;
+ sales=s.data;
+ render();
+}
+
+// PAGE NAVIGATION
+function page(id){
+ document.querySelectorAll("section").forEach(s=>{
+  s.classList.remove("active");
+ });
+ el(id).classList.add("active");
+ render();
+}
+
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>page(btn.dataset.page));
+});
+
+// ADD / EDIT
+async function addMedicine(){
+ const n=el("name").value.trim();
+ const p=el("price").value;
+ const q=el("qty").value;
+ const expiryDate=el("expiry").value;
+
+ if(!n||p===""||q===""||!expiryDate){
+  alert("Please complete all fields.");
+  return;
+ }
+
+ if(!Number.isFinite(+p)||+p<0||
+ !Number.isInteger(+q)||+q<0){
+  alert("Invalid price or quantity.");
+  return;
+ }
+
+ const m={
+  name:n,
+  category:el("category").value,
+  price:+p,
+  qty:+q,
+  expiry:expiryDate
+ };
+
+ const btn=el("saveMedicine");
+ btn.disabled=true;
+ const {error}=edit
+  ? await db.from("medicines").update(m).eq("id",edit)
+  : await db.from("medicines").insert(m);
+ btn.disabled=false;
+
+ if(error){
+  alert("Save failed: "+error.message);
+  return;
+ }
+
+ cancelEdit();
+ await loadData();
+ alert("Medicine saved successfully!");
+}
+
+function cancelEdit(){
+ edit=null;
+ el("name").value="";
+ el("price").value="";
+ el("qty").value="";
+ el("expiry").value="";
+}
+
+el("saveMedicine").addEventListener("click",addMedicine);
+el("cancelEdit").addEventListener("click",cancelEdit);
+el("search").addEventListener("input",render);
+
+function changeMedicine(id){
+ const m=medicines.find(x=>x.id===id);
+ if(!m)return;
+
+ edit=id;
+ el("name").value=m.name;
+ el("category").value=m.category;
+ el("price").value=m.price;
+ el("qty").value=m.qty;
+ el("expiry").value=m.expiry;
+
+ page("medicines");
+}
+
+async function removeMedicine(id){
+ if(!confirm("Delete this medicine?"))return;
+ const {error}=await db.from("medicines").delete().eq("id",id);
+ if(error){
+  alert("Delete failed: "+error.message);
+  return;
+ }
+ await loadData();
+}
+
+// SALES
+async function recordSale(){
+ const id=Number(el("product").value);
+ const m=medicines.find(x=>x.id===id);
+ const n=Number(el("amount").value);
+ const today=new Date().toISOString().slice(0,10);
+
+ if(!m||!Number.isInteger(n)||n<1||n>m.qty){
+  alert("Check medicine and quantity.");
+  return;
+ }
+
+ if(m.expiry<today){
+  alert("Expired medicine cannot be sold.");
+  return;
+ }
+
+ const btn=el("recordSale");
+ btn.disabled=true;
+ // The database function checks stock and expiry, then updates
+ // the stock and the sales history together.
+ const {error}=await db.rpc("record_sale",{p_medicine_id:id,p_qty:n});
+ btn.disabled=false;
+
+ if(error){
+  alert("Sale failed: "+error.message);
+  return;
+ }
+
+ el("amount").value="";
+ await loadData();
+ alert("Sale recorded successfully!");
+}
+
+el("recordSale").addEventListener("click",recordSale);
+
+// RENDER
+function render(){
+
+ const q=el("search").value.toLowerCase();
+
+ el("list").innerHTML=medicines
+ .filter(m=>m.name.toLowerCase().includes(q))
+ .map(m=>`
+ <tr>
+ <td>${safe(m.name)}</td>
+ <td>${safe(m.category)}</td>
+ <td>₱${Number(m.price).toFixed(2)}</td>
+ <td>${m.qty}</td>
+ <td>${safe(m.expiry)}</td>
+ <td>
+ <button data-edit="${m.id}">Edit</button>
+ <button class="danger" data-delete="${m.id}">Delete</button>
+ </td>
+ </tr>
+ `).join("");
+
+ el("total").textContent=medicines.length;
+ el("stock").textContent=
+ medicines.reduce((a,m)=>a+m.qty,0);
+ el("low").textContent=
+ medicines.filter(m=>m.qty<=10).length;
+ el("sold").textContent=sales.length;
+
+ el("product").innerHTML=medicines.map(m=>`
+ <option value="${m.id}">
+ ${safe(m.name)} (${m.qty} available)
+ </option>`).join("");
+
+ el("history").innerHTML=sales.map(s=>`
+ <tr>
+ <td>${safe(s.name)}</td>
+ <td>${s.qty}</td>
+ <td>₱${Number(s.total).toFixed(2)}</td>
+ <td>${safe(new Date(s.created_at).toLocaleString())}</td>
+ </tr>`).join("");
+
+ const today=new Date().toISOString().slice(0,10);
+
+ el("stocks").innerHTML=medicines.map(m=>{
+  const status=m.expiry<today?"EXPIRED":
+   m.qty<=10?"LOW STOCK":"AVAILABLE";
+
+  return `
+  <tr>
+  <td>${safe(m.name)}</td>
+  <td>${m.qty}</td>
+  <td>₱${Number(m.price).toFixed(2)}</td>
+  <td>${safe(m.expiry)}</td>
+  <td>${status}</td>
+  </tr>`;
+ }).join("");
+}
+
+// TABLE ACTIONS
+el("list").addEventListener("click",function(e){
+ const editId=e.target.dataset.edit;
+ const deleteId=e.target.dataset.delete;
+
+ if(editId)changeMedicine(Number(editId));
+ if(deleteId)removeMedicine(Number(deleteId));
+});
+
+// ---------- START ----------
+async function showApp(){
+ showOnly("app");
+ const {data}=await db.auth.getUser();
+ const meta=(data&&data.user&&data.user.user_metadata)||{};
+ el("currentUser").textContent=meta.username||meta.full_name||"User";
+ await loadData();
+}
+
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session) showApp(); else showSignup();
+})();
+
+</script>
+</body>
+</html>
