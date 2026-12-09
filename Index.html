@@ -3,592 +3,601 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pharmacy Management System</title>
+<title>PharmaCare Management System</title>
 
 <style>
 *{box-sizing:border-box}
 body{
+ margin:0;
  font-family:Arial,sans-serif;
- background:#f1f5fa;margin:0;color:#24344d
+ background:#f3f6fb;
+ color:#24344d
 }
 header{
- background:#1769aa;color:white;padding:18px;
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap
-}
-nav{padding:12px;background:white}
-button{
- padding:11px 15px;border:0;border-radius:6px;
- background:#1769aa;color:white;margin:3px;
- cursor:pointer
-}
-.logout,.danger{background:#d93636}
-input,select{
- padding:11px;margin:5px;
- border:1px solid #ccc;border-radius:5px;
- max-width:100%
-}
-section{
- display:none;background:white;padding:18px;
- margin:10px;border-radius:10px
-}
-section.active{display:block}
-.card{
- display:inline-block;background:#e7f2ff;
- padding:20px;margin:5px;border-radius:10px
-}
-table{
- width:100%;border-collapse:collapse;
- margin-top:15px;min-width:600px
-}
-td,th{
- padding:10px;border-bottom:1px solid #ddd;
- text-align:left
-}
-.table-wrap{overflow-x:auto}
-.auth{
- width:92%;max-width:420px;
- margin:35px auto;background:white;
- padding:25px;border-radius:12px;
- box-shadow:0 3px 15px #0002;
+ background:#1267a5;
+ color:white;
+ padding:20px;
  text-align:center
 }
-.auth input:not([type=checkbox]){
- width:100%;margin:9px 0
+header h1{margin:0}
+#auth{
+ max-width:400px;
+ margin:45px auto;
+ padding:25px;
+ background:white;
+ border-radius:12px;
+ box-shadow:0 4px 15px #0002
 }
-.auth button{width:100%;margin-top:12px}
-.auth a{color:#1769aa;cursor:pointer}
-.auth p{line-height:1.5}
+input,select{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:1px solid #ccd5df;
+ border-radius:6px
+}
+button{
+ padding:11px 15px;
+ background:#1267a5;
+ color:white;
+ border:0;
+ border-radius:6px;
+ cursor:pointer;
+ margin:4px
+}
+button:hover{opacity:.85}
+.authForm{display:none}
+.authForm.active{display:block}
+.link{
+ color:#1267a5;
+ cursor:pointer;
+ text-align:center
+}
 #app{display:none}
-.message{color:red}
+nav{
+ background:#104c79;
+ display:flex;
+ flex-wrap:wrap;
+ padding:10px;
+ gap:5px
+}
+nav button{flex:1;min-width:90px}
+nav .logout{background:#d94343}
+.container{
+ max-width:1200px;
+ margin:auto;
+ padding:20px
+}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:white;
+ padding:20px;
+ margin-bottom:18px;
+ border-radius:10px;
+ box-shadow:0 2px 8px #0001
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:15px
+}
+.stat{
+ background:#e3f2ff;
+ padding:20px;
+ border-radius:10px;
+ text-align:center
+}
+.stat h2{color:#1267a5}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px
+}
+th,td{
+ padding:12px;
+ border:1px solid #ddd;
+ text-align:left
+}
+th{background:#1267a5;color:white}
+.tableWrap{overflow-x:auto}
+.delete{background:#d94343}
+.edit{background:#e5a329}
+small{color:#64748b}
+@media(max-width:600px){
+ .container{padding:10px}
+ header h1{font-size:22px}
+}
 </style>
 </head>
 
 <body>
 
-<!-- SIGN UP -->
-<div id="signupPage" class="auth">
-<h1>💊 Pharmacy</h1>
-<h2>Create Account</h2>
-<p>Register your pharmacy account</p>
-
-<form id="signupForm">
-<input id="regName" placeholder="Full Name" required>
-<input id="regUser" placeholder="Username" required>
-<input id="regPass" type="password"
-placeholder="Password (minimum 6 characters)"
-minlength="6" required>
-<input id="regConfirm" type="password"
-placeholder="Confirm Password" required>
-
-<label>
-<input type="checkbox" id="showSignup">
-Show Password
-</label>
-
-<button type="submit">SIGN UP</button>
-</form>
-
-<p id="signupMessage" class="message"></p>
-
-<p>Already have an account?
-<a id="goLogin">Login here</a></p>
-</div>
-
-<!-- LOGIN -->
-<div id="loginPage" class="auth" style="display:none">
-<h1>💊 Pharmacy</h1>
-<h2>Welcome Back!</h2>
-<p>Login to your account</p>
-
-<form id="loginForm">
-<input id="loginUser" placeholder="Username" required>
-<input id="loginPass" type="password"
-placeholder="Password" required>
-
-<label>
-<input type="checkbox" id="showLogin">
-Show Password
-</label>
-
-<button type="submit">LOGIN</button>
-</form>
-
-<p id="loginMessage" class="message"></p>
-
-<p>Don't have an account?
-<a id="goSignup">Sign Up here</a></p>
-</div>
-
-<!-- MAIN APP -->
-<div id="app">
-
 <header>
-<div>
-<h2>💊 Pharmacy Management System</h2>
-<p>Welcome, <b id="currentUser"></b></p>
-</div>
-<button class="logout" id="logoutBtn">Logout ↪</button>
+<h1>💊 PharmaCare</h1>
+<p>Pharmacy Management System</p>
 </header>
 
+<!-- AUTHENTICATION -->
+
+<div id="auth">
+
+<div id="loginForm" class="authForm active">
+<h2>Welcome Back!</h2>
+<p>Login to your pharmacy account.</p>
+
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+
+<button style="width:100%" onclick="login()">LOGIN</button>
+
+<p class="link" onclick="switchForm('signupForm')">
+Don't have an account? Sign Up
+</p>
+</div>
+
+<div id="signupForm" class="authForm">
+<h2>Create Account</h2>
+
+<input id="newUser" placeholder="Username">
+<input id="newPass" type="password" placeholder="Password">
+<input id="confirmPass" type="password" placeholder="Confirm Password">
+
+<button style="width:100%" onclick="signup()">CREATE ACCOUNT</button>
+
+<p class="link" onclick="switchForm('loginForm')">
+Already have an account? Login
+</p>
+</div>
+
+</div>
+
+<!-- APPLICATION -->
+
+<div id="app">
+
 <nav>
-<button data-page="dashboard">Dashboard</button>
-<button data-page="medicines">Medicines</button>
-<button data-page="categories">Categories</button>
-<button data-page="sales">Sales</button>
-<button data-page="inventory">Inventory</button>
+<button onclick="openPage('dashboard')">Dashboard</button>
+<button onclick="openPage('inventory')">Inventory</button>
+<button onclick="openPage('sales')">Sales</button>
+<button onclick="openPage('history')">History</button>
+<button class="logout" onclick="logout()">Logout</button>
 </nav>
 
-<main>
+<div class="container">
 
-<section id="dashboard" class="active">
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="page active">
+
 <h2>Dashboard</h2>
-<div class="card">Medicines: <b id="total">0</b></div>
-<div class="card">Stock: <b id="stock">0</b></div>
-<div class="card">Low Stock: <b id="low">0</b></div>
-<div class="card">Sales: <b id="sold">0</b></div>
-</section>
 
-<section id="medicines">
-<h2>Medicine Management</h2>
+<div class="stats">
 
-<input id="name" placeholder="Medicine Name">
+<div class="stat">
+<h3>Medicines</h3>
+<h2 id="medicineCount">0</h2>
+</div>
 
-<select id="category">
-<option>Analgesics</option>
-<option>Antibiotics</option>
-<option>Vitamins</option>
-<option>Antihistamines</option>
-<option>Antacids</option>
-<option>Antiseptics</option>
-<option>Cough and Cold</option>
-<option>Other</option>
-</select>
+<div class="stat">
+<h3>Total Stock</h3>
+<h2 id="stockCount">0</h2>
+</div>
 
-<input id="price" type="number" min="0"
-step="0.01" placeholder="Price">
+<div class="stat">
+<h3>Total Sales</h3>
+<h2 id="salesCount">₱0.00</h2>
+</div>
 
-<input id="qty" type="number" min="0"
-step="1" placeholder="Quantity">
+<div class="stat">
+<h3>Low Stock</h3>
+<h2 id="lowCount">0</h2>
+</div>
 
-<input id="expiry" type="date">
+<div class="stat">
+<h3>Expiring Soon</h3>
+<h2 id="expiryCount">0</h2>
+</div>
 
-<button id="saveMedicine">Save Medicine</button>
-<button class="danger" id="cancelEdit">Cancel Edit</button>
+</div>
 
-<br>
-<input id="search" placeholder="Search Medicine">
+<div class="card">
+<h3>Welcome to PharmaCare!</h3>
+<p>Manage your medicine inventory, monitor stocks, and record sales.</p>
+</div>
 
-<div class="table-wrap">
+</div>
+
+<!-- INVENTORY -->
+
+<div id="inventory" class="page">
+
+<h2>Medicine Inventory</h2>
+
+<div class="card">
+<h3>Add New Medicine</h3>
+
+<input id="medName" placeholder="Medicine Name">
+<input id="medCategory" placeholder="Medicine Category">
+<input id="medPrice" type="number" min="0" step=".01" placeholder="Price (₱)">
+<input id="medStock" type="number" min="0" step="1" placeholder="Quantity">
+<label>Expiration Date</label>
+<input id="medExpiry" type="date">
+
+<button onclick="addMedicine()">+ Add Medicine</button>
+</div>
+
+<div class="card">
+<h3>Medicine Records</h3>
+
+<input id="searchMed" placeholder="Search medicine..." oninput="renderInventory()">
+
+<div class="tableWrap">
 <table>
 <thead>
 <tr>
-<th>Name</th><th>Category</th>
-<th>Price</th><th>Stock</th>
-<th>Expiry</th><th>Action</th>
+<th>ID</th>
+<th>Medicine</th>
+<th>Category</th>
+<th>Price</th>
+<th>Stock</th>
+<th>Expiration</th>
+<th>Action</th>
 </tr>
 </thead>
-<tbody id="list"></tbody>
+<tbody id="medicineRows"></tbody>
 </table>
 </div>
-</section>
+</div>
+</div>
 
-<section id="categories">
-<h2>Medicine Categories</h2>
-<p>Analgesics</p>
-<p>Antibiotics</p>
-<p>Vitamins</p>
-<p>Antihistamines</p>
-<p>Antacids</p>
-<p>Antiseptics</p>
-<p>Cough and Cold</p>
-<p>Other</p>
-</section>
+<!-- SALES -->
 
-<section id="sales">
+<div id="sales" class="page">
+
 <h2>Sales Management</h2>
-<select id="product"></select>
-<input id="amount" type="number" min="1"
-step="1" placeholder="Quantity">
-<button id="recordSale">Record Sale</button>
 
-<h3>Sales History</h3>
-<div class="table-wrap">
+<div class="card">
+<h3>New Sale</h3>
+
+<label>Select Medicine</label>
+<select id="saleMed"></select>
+
+<label>Quantity</label>
+<input type="number" id="saleQty" min="1" step="1" placeholder="Enter quantity">
+
+<button onclick="makeSale()">Complete Sale</button>
+</div>
+
+<div class="card">
+<h3>Sales Summary</h3>
+<h2 id="salesTotal">₱0.00</h2>
+</div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div id="history" class="page">
+
+<h2>Sales History</h2>
+
+<div class="card">
+<div class="tableWrap">
 <table>
 <thead>
 <tr>
-<th>Medicine</th><th>Quantity</th>
-<th>Total</th><th>Date</th>
+<th>Date</th>
+<th>Medicine</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Total</th>
 </tr>
 </thead>
-<tbody id="history"></tbody>
+<tbody id="historyRows"></tbody>
 </table>
 </div>
-</section>
-
-<section id="inventory">
-<h2>Inventory</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Medicine</th><th>Stock</th>
-<th>Price</th><th>Expiry</th><th>Status</th>
-</tr>
-</thead>
-<tbody id="stocks"></tbody>
-</table>
 </div>
-</section>
 
-</main>
+</div>
+
+</div>
 </div>
 
 <script>
-"use strict";
 
-const el = id => document.getElementById(id);
+// DATABASE
 
-function getArray(key){
- try{
-  const data=JSON.parse(localStorage.getItem(key)||"[]");
-  return Array.isArray(data)?data:[];
- }catch(e){return [];}
-}
+const getData=(key,defaultValue)=>
+ JSON.parse(localStorage.getItem(key) || JSON.stringify(defaultValue));
 
-function getAccounts(){
- return getArray("pharmacy_accounts");
-}
-
-function showOnly(id){
- ["signupPage","loginPage","app"].forEach(x=>{
-  el(x).style.display="none";
- });
- el(id).style.display="block";
-}
-
-function showSignup(){
- showOnly("signupPage");
-}
-
-function showLogin(){
- showOnly("loginPage");
-}
-
-function message(id,text){
- el(id).textContent=text;
-}
-
-// SIGN UP
-el("signupForm").addEventListener("submit",function(e){
- e.preventDefault();
-
- const full=el("regName").value.trim();
- const user=el("regUser").value.trim();
- const pass=el("regPass").value;
- const confirmPass=el("regConfirm").value;
-
- if(pass.length<6){
-  message("signupMessage","Password must have 6 characters or more.");
-  return;
- }
-
- if(pass!==confirmPass){
-  message("signupMessage","Passwords do not match!");
-  return;
- }
-
- let accounts=getAccounts();
-
- if(accounts.some(a=>
-  a.username.toLowerCase()===user.toLowerCase()
-  )){
-  message("signupMessage","Username already exists!");
-  return;
- }
-
- accounts.push({
-  name:full,
-  username:user,
-  password:pass
- });
-
- localStorage.setItem(
-  "pharmacy_accounts",JSON.stringify(accounts)
- );
-
- alert("Registration successful! Please login.");
-
- el("signupForm").reset();
- showLogin();
-});
-
-// LOGIN
-el("loginForm").addEventListener("submit",function(e){
- e.preventDefault();
-
- const user=el("loginUser").value.trim();
- const pass=el("loginPass").value;
-
- const account=getAccounts().find(a=>
-  a.username.toLowerCase()===user.toLowerCase()
-  &&a.password===pass
- );
-
- if(!account){
-  message("loginMessage","Incorrect username or password!");
-  return;
- }
-
- sessionStorage.setItem("pharmacy_logged","yes");
- sessionStorage.setItem("pharmacy_user",account.username);
-
- showApp();
-});
-
-// LOGOUT
-el("logoutBtn").addEventListener("click",function(){
- if(confirm("Are you sure you want to logout?")){
-  sessionStorage.removeItem("pharmacy_logged");
-  sessionStorage.removeItem("pharmacy_user");
-  showLogin();
- }
-});
-
-// PASSWORD VISIBILITY
-el("showSignup").addEventListener("change",function(){
- const type=this.checked?"text":"password";
- el("regPass").type=type;
- el("regConfirm").type=type;
-});
-
-el("showLogin").addEventListener("change",function(){
- el("loginPass").type=this.checked?"text":"password";
-});
-
-// SWITCH AUTH PAGES
-el("goLogin").addEventListener("click",showLogin);
-el("goSignup").addEventListener("click",showSignup);
-
-// MEDICINE DATA
-let medicines=getArray("pharmacy_meds");
-let sales=getArray("pharmacy_sales");
-let edit=null;
+let users=getData("pc_users",[]);
+let medicines=getData("pc_medicines",[]);
+let sales=getData("pc_sales",[]);
+let loggedIn=false;
 
 function save(){
- localStorage.setItem("pharmacy_meds",JSON.stringify(medicines));
- localStorage.setItem("pharmacy_sales",JSON.stringify(sales));
+ localStorage.setItem("pc_users",JSON.stringify(users));
+ localStorage.setItem("pc_medicines",JSON.stringify(medicines));
+ localStorage.setItem("pc_sales",JSON.stringify(sales));
 }
 
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,
- c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"}[c]));
+// LOGIN AND SIGNUP
+
+function switchForm(id){
+ document.querySelectorAll(".authForm").forEach(f=>f.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 }
 
-// PAGE NAVIGATION
-function page(id){
- document.querySelectorAll("section").forEach(s=>{
-  s.classList.remove("active");
- });
- el(id).classList.add("active");
- render();
-}
+function signup(){
+ let u=document.getElementById("newUser").value.trim();
+ let p=document.getElementById("newPass").value;
+ let c=document.getElementById("confirmPass").value;
 
-document.querySelectorAll("[data-page]").forEach(btn=>{
- btn.addEventListener("click",()=>page(btn.dataset.page));
-});
-
-// ADD / EDIT
-function addMedicine(){
- const n=el("name").value.trim();
- const p=el("price").value;
- const q=el("qty").value;
- const expiryDate=el("expiry").value;
-
- if(!n||p===""||q===""||!expiryDate){
-  alert("Please complete all fields.");
+ if(!u||!p||!c){
+  alert("Please fill in all fields!");
+  return;
+ }
+ if(p!==c){
+  alert("Passwords do not match!");
+  return;
+ }
+ if(users.some(x=>x.username.toLowerCase()===u.toLowerCase())){
+  alert("Username already exists!");
   return;
  }
 
- if(!Number.isFinite(+p)||+p<0||
- !Number.isInteger(+q)||+q<0){
-  alert("Invalid price or quantity.");
-  return;
- }
-
- const m={
-  id:edit||Date.now(),
-  name:n,
-  category:el("category").value,
-  price:+p,
-  qty:+q,
-  expiry:expiryDate
- };
-
- if(edit){
-  medicines=medicines.map(x=>x.id===edit?m:x);
- }else{
-  medicines.push(m);
- }
-
- cancelEdit();
+ users.push({username:u,password:p});
  save();
- render();
- alert("Medicine saved successfully!");
+
+ alert("Account created successfully!");
+ document.getElementById("newUser").value="";
+ document.getElementById("newPass").value="";
+ document.getElementById("confirmPass").value="";
+ switchForm("loginForm");
 }
 
-function cancelEdit(){
- edit=null;
- el("name").value="";
- el("price").value="";
- el("qty").value="";
- el("expiry").value="";
+function login(){
+ let u=document.getElementById("loginUser").value.trim();
+ let p=document.getElementById("loginPass").value;
+
+ if(users.some(x=>x.username===u&&x.password===p)){
+  loggedIn=true;
+  document.getElementById("auth").style.display="none";
+  document.getElementById("app").style.display="block";
+  updateAll();
+  alert("Login successful!");
+ }else{
+  alert("Incorrect username or password!");
+ }
 }
 
-el("saveMedicine").addEventListener("click",addMedicine);
-el("cancelEdit").addEventListener("click",cancelEdit);
-el("search").addEventListener("input",render);
+function logout(){
+ loggedIn=false;
+ document.getElementById("app").style.display="none";
+ document.getElementById("auth").style.display="block";
+ document.getElementById("loginUser").value="";
+ document.getElementById("loginPass").value="";
+ switchForm("loginForm");
+}
 
-function changeMedicine(id){
- const m=medicines.find(x=>x.id===id);
+// NAVIGATION
+
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ updateAll();
+}
+
+// INVENTORY
+
+function addMedicine(){
+ let name=document.getElementById("medName").value.trim();
+ let category=document.getElementById("medCategory").value.trim();
+ let price=document.getElementById("medPrice").value;
+ let stock=document.getElementById("medStock").value;
+ let expiry=document.getElementById("medExpiry").value;
+
+ if(!name||!category||price===""||stock===""||!expiry||
+ Number(price)<0||!Number.isFinite(Number(price))||
+ !Number.isInteger(Number(stock))||Number(stock)<0){
+  alert("Please enter valid medicine information!");
+  return;
+ }
+
+ medicines.push({
+  id:Date.now(),
+  name,category,
+  price:Number(price),
+  stock:Number(stock),
+  expiry
+ });
+
+ save();
+ ["medName","medCategory","medPrice","medStock","medExpiry"]
+ .forEach(id=>document.getElementById(id).value="");
+
+ updateAll();
+ alert("Medicine added successfully!");
+}
+
+function renderInventory(){
+ let rows=document.getElementById("medicineRows");
+ let q=document.getElementById("searchMed").value.toLowerCase();
+ rows.innerHTML="";
+
+ medicines.filter(m=>
+  m.name.toLowerCase().includes(q)||
+  m.category.toLowerCase().includes(q)
+ ).forEach(m=>{
+  let row=document.createElement("tr");
+
+  [m.id,m.name,m.category,"₱"+m.price.toFixed(2),m.stock,m.expiry]
+  .forEach(value=>{
+   let td=document.createElement("td");
+   td.textContent=value;
+   row.appendChild(td);
+  });
+
+  let action=document.createElement("td");
+
+  let edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.className="edit";
+  edit.onclick=()=>editMedicine(m.id);
+
+  let del=document.createElement("button");
+  del.textContent="Delete";
+  del.className="delete";
+  del.onclick=()=>deleteMedicine(m.id);
+
+  action.append(edit,del);
+  row.appendChild(action);
+  rows.appendChild(row);
+ });
+}
+
+function editMedicine(id){
+ let m=medicines.find(x=>x.id===id);
  if(!m)return;
 
- edit=id;
- el("name").value=m.name;
- el("category").value=m.category;
- el("price").value=m.price;
- el("qty").value=m.qty;
- el("expiry").value=m.expiry;
+ let name=prompt("Medicine name:",m.name);
+ if(name===null)return;
+ let category=prompt("Category:",m.category);
+ if(category===null)return;
+ let price=prompt("Price:",m.price);
+ if(price===null)return;
+ let stock=prompt("Quantity:",m.stock);
+ if(stock===null)return;
+ let expiry=prompt("Expiration (YYYY-MM-DD):",m.expiry);
+ if(expiry===null)return;
 
- page("medicines");
+ if(!name.trim()||!category.trim()||price.trim()===""||
+ !Number.isFinite(Number(price))||Number(price)<0||
+ stock.trim()===""||!Number.isInteger(Number(stock))||
+ Number(stock)<0||!/^\d{4}-\d{2}-\d{2}$/.test(expiry)||
+ Number.isNaN(Date.parse(expiry))){
+  alert("Invalid details!");
+  return;
+ }
+
+ Object.assign(m,{
+  name:name.trim(),
+  category:category.trim(),
+  price:Number(price),
+  stock:Number(stock),
+  expiry
+ });
+ save();
+ updateAll();
 }
 
-function removeMedicine(id){
- if(confirm("Delete this medicine?")){
-  medicines=medicines.filter(m=>m.id!==id);
-  save();
-  render();
- }
+function deleteMedicine(id){
+ if(!confirm("Are you sure you want to delete this medicine?"))return;
+ medicines=medicines.filter(m=>m.id!==id);
+ save();
+ updateAll();
 }
 
 // SALES
-function recordSale(){
- const m=medicines.find(x=>x.id==el("product").value);
- const n=Number(el("amount").value);
- const today=new Date().toISOString().slice(0,10);
 
- if(!m||!Number.isInteger(n)||n<1||n>m.qty){
-  alert("Check medicine and quantity.");
+function updateSaleOptions(){
+ let select=document.getElementById("saleMed");
+ select.innerHTML="";
+
+ medicines.forEach(m=>{
+  let option=document.createElement("option");
+  option.value=m.id;
+  option.textContent=m.name+" - Stock: "+m.stock;
+  select.appendChild(option);
+ });
+}
+
+function makeSale(){
+ let id=Number(document.getElementById("saleMed").value);
+ let qty=Number(document.getElementById("saleQty").value);
+ let m=medicines.find(x=>x.id===id);
+
+ if(!m||!Number.isInteger(qty)||qty<=0){
+  alert("Please select a medicine and valid quantity!");
   return;
  }
 
- if(m.expiry<today){
-  alert("Expired medicine cannot be sold.");
+ if(qty>m.stock){
+  alert("Not enough stock!");
   return;
  }
 
- m.qty-=n;
+ let today=new Date();
+ today.setHours(0,0,0,0);
+
+ if(new Date(m.expiry+"T00:00:00")<today){
+  alert("Expired medicine cannot be sold!");
+  return;
+ }
+
+ let total=m.price*qty;
+ m.stock-=qty;
 
  sales.push({
-  name:m.name,
-  qty:n,
-  total:m.price*n,
-  date:new Date().toLocaleString()
+  date:new Date().toLocaleString(),
+  medicine:m.name,
+  quantity:qty,
+  price:m.price,
+  total
  });
 
+ document.getElementById("saleQty").value="";
  save();
- render();
- el("amount").value="";
- alert("Sale recorded successfully!");
+ updateAll();
+
+ alert("Sale completed! Total: ₱"+total.toFixed(2));
 }
 
-el("recordSale").addEventListener("click",recordSale);
+// DASHBOARD
 
-// RENDER
-function render(){
+function updateAll(){
+ renderInventory();
+ updateSaleOptions();
 
- const q=el("search").value.toLowerCase();
+ let totalStock=medicines.reduce((a,m)=>a+m.stock,0);
+ let totalSales=sales.reduce((a,s)=>a+s.total,0);
 
- el("list").innerHTML=medicines
- .filter(m=>m.name.toLowerCase().includes(q))
- .map(m=>`
- <tr>
- <td>${safe(m.name)}</td>
- <td>${safe(m.category)}</td>
- <td>₱${Number(m.price).toFixed(2)}</td>
- <td>${m.qty}</td>
- <td>${safe(m.expiry)}</td>
- <td>
- <button data-edit="${m.id}">Edit</button>
- <button class="danger" data-delete="${m.id}">Delete</button>
- </td>
- </tr>
- `).join("");
+ document.getElementById("medicineCount").textContent=medicines.length;
+ document.getElementById("stockCount").textContent=totalStock;
+ document.getElementById("salesCount").textContent="₱"+totalSales.toFixed(2);
+ document.getElementById("salesTotal").textContent="₱"+totalSales.toFixed(2);
 
- el("total").textContent=medicines.length;
- el("stock").textContent=
- medicines.reduce((a,m)=>a+m.qty,0);
- el("low").textContent=
- medicines.filter(m=>m.qty<=10).length;
- el("sold").textContent=sales.length;
+ document.getElementById("lowCount").textContent=
+ medicines.filter(m=>m.stock<=10).length;
 
- el("product").innerHTML=medicines.map(m=>`
- <option value="${m.id}">
- ${safe(m.name)} (${m.qty} available)
- </option>`).join("");
+ let now=new Date();
+ now.setHours(0,0,0,0);
+ let limit=new Date(now);
+ limit.setDate(limit.getDate()+30);
 
- el("history").innerHTML=sales.map(s=>`
- <tr>
- <td>${safe(s.name)}</td>
- <td>${s.qty}</td>
- <td>₱${Number(s.total).toFixed(2)}</td>
- <td>${safe(s.date)}</td>
- </tr>`).join("");
+ document.getElementById("expiryCount").textContent=
+ medicines.filter(m=>{
+  let d=new Date(m.expiry+"T00:00:00");
+  return d>=now&&d<=limit;
+ }).length;
 
- const today=new Date().toISOString().slice(0,10);
+ let rows=document.getElementById("historyRows");
+ rows.innerHTML="";
 
- el("stocks").innerHTML=medicines.map(m=>{
-  const status=m.expiry<today?"EXPIRED":
-   m.qty<=10?"LOW STOCK":"AVAILABLE";
-
-  return `
-  <tr>
-  <td>${safe(m.name)}</td>
-  <td>${m.qty}</td>
-  <td>₱${Number(m.price).toFixed(2)}</td>
-  <td>${safe(m.expiry)}</td>
-  <td>${status}</td>
-  </tr>`;
- }).join("");
-}
-
-// TABLE ACTIONS
-el("list").addEventListener("click",function(e){
- const editId=e.target.dataset.edit;
- const deleteId=e.target.dataset.delete;
-
- if(editId)changeMedicine(Number(editId));
- if(deleteId)removeMedicine(Number(deleteId));
-});
-
-// OPEN SIGN UP FIRST
-function showApp(){
- showOnly("app");
- el("currentUser").textContent=
- sessionStorage.getItem("pharmacy_user")||"User";
- render();
-}
-
-if(
- sessionStorage.getItem("pharmacy_logged")==="yes" &&
- sessionStorage.getItem("pharmacy_user")
-){
- showApp();
-}else{
- showSignup();
+ [...sales].reverse().forEach(s=>{
+  let row=document.createElement("tr");
+  [s.date,s.medicine,s.quantity,
+   "₱"+s.price.toFixed(2),"₱"+s.total.toFixed(2)]
+  .forEach(v=>{
+   let td=document.createElement("td");
+   td.textContent=v;
+   row.appendChild(td);
+  });
+  rows.appendChild(row);
+ });
 }
 
 </script>
+
 </body>
 </html>
