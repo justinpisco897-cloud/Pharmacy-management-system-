@@ -401,8 +401,12 @@ function setStatus(t){ $("status").textContent = t || ""; }
 // ---------- LOGIN AND SIGNUP ----------
 
 function switchForm(id){
- document.querySelectorAll(".authForm").forEach(f=>f.classList.remove("active"));
- $(id).classList.add("active");
+ document..authForm {
+    display: none;
+}
+
+#loginForm {
+    display: block;
 }
 
 async function signup(){
