@@ -310,8 +310,76 @@ Already have an account? Login
 <script>
 "use strict";
 
-// ====== PUT YOUR SUPABASE DETAILS HERE ======
-// Supabase dashboard > Project Settings > API
+-- Run this in Supabase: SQL Editor > New query > paste > Run
+-- Safe to run even if you ran the earlier version of this script.
+
+create table if not exists medicines (
+  id bigint generated always as identity primary key,
+  user_id uuid default auth.uid() references auth.users(id) on delete cascade,
+  name text not null,
+  category text not null,
+  price numeric(10,2) not null check (price >= 0),
+  qty integer not null check (qty >= 0),
+  expiry date not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists sales (
+  id bigint generated always as identity primary key,
+  user_id uuid default auth.uid() references auth.users(id) on delete cascade,
+  medicine_id bigint references medicines(id) on delete set null,
+  name text not null,
+  qty integer not null check (qty > 0),
+  total numeric(10,2) not null,
+  created_at timestamptz not null default now()
+);
+
+-- If the tables came from the earlier script, add the owner column
+alter table medicines add column if not exists user_id uuid default auth.uid() references auth.users(id) on delete cascade;
+alter table sales add column if not exists user_id uuid default auth.uid() references auth.users(id) on delete cascade;
+
+alter table medicines enable row level security;
+alter table sales enable row level security;
+
+-- Each account only sees and changes its own records
+drop policy if exists "auth full access medicines" on medicines;
+drop policy if exists "auth full access sales" on sales;
+drop policy if exists "own medicines" on medicines;
+drop policy if exists "own sales" on sales;
+
+create policy "own medicines" on medicines
+  for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "own sales" on sales
+  for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Records a sale and reduces stock in one safe step
+create or replace function record_sale(p_medicine_id bigint, p_qty integer)
+returns void
+language plpgsql
+as $$
+declare
+  m medicines%rowtype;
+begin
+  select * into m from medicines
+  where id = p_medicine_id and user_id = auth.uid()
+  for update;
+  if not found then
+    raise exception 'Medicine not found';
+  end if;
+  if m.expiry < current_date then
+    raise exception 'Expired medicine cannot be sold.';
+  end if;
+  if p_qty < 1 or p_qty > m.qty then
+    raise exception 'Not enough stock.';
+  end if;
+  update medicines set qty = qty - p_qty where id = p_medicine_id;
+  insert into sales (medicine_id, name, qty, total)
+  values (m.id, m.name, p_qty, m.price * p_qty);
+end;
+$$;
 const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
 const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
 // ============================================
